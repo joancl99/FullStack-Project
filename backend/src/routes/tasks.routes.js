@@ -43,6 +43,40 @@ router.get('/:id', (req, res) => {
   res.status(200).json(task);
 });
 
-router.post('/', )
+router.post('/', (req, res) => {
+  const { title, description, status, priority } = req.body;
+
+  const validStatus = ['pending', 'in_progress', 'done'];
+  const validPriority = ['low', 'medium', 'high'];
+
+  if (!title || !description || !status || !priority) {
+    return res.status(400).json({ error: 'title, description, status and priority are required' });
+  }
+
+  if (!validStatus.includes(status)) //si el status no está dentro de la lista de status válidos; error     //if (status !== validStatus) --> no se puede porque status es un string y validStatus un array
+  {
+    return res.status(400).json({ error: 'the status field is not a valid status' });
+  }
+
+  if (!validPriority.includes(priority)) //si el priority no está dentro de la lista de prioritys válidos; error
+  {
+    return res.status(400).json({ error: 'the priority field is not a valid priority' });
+  }
+
+  const lastTask = tasks[tasks.length - 1]; // obtener la última tarea del array (para saber cuál es el último id usado)
+  const newId = lastTask ? lastTask.id + 1 : 1; // generar un nuevo id: si hay tareas → último id + 1, si no → empezar en 1
+
+  const newTask = {
+    id: newId,
+    title,
+    description,
+    status,
+    priority
+  };
+
+  tasks.push(newTask);
+
+  res.status(201).json(newTask);
+});
 
 module.exports = router;
